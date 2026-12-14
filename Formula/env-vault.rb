@@ -1,32 +1,32 @@
 class EnvVault < Formula
   desc "Secure environment variable vault for running commands with profiles"
   homepage "https://github.com/ildarbinanas-design/env-vault"
-  version "0.4.8"
+  version "0.4.9"
   license "MIT"
 
   on_macos do
     depends_on macos: :sequoia
 
     on_arm do
-      url "https://github.com/ildarbinanas-design/env-vault/releases/download/v0.4.8/env-vault-darwin-arm64.tar.gz"
-      sha256 "ba356327191ac7bd93c8731eace7d061dcd89b7f74a0223a121bdb8e56b98a0b"
+      url "https://github.com/ildarbinanas-design/env-vault/releases/download/v0.4.9/env-vault-darwin-arm64.tar.gz"
+      sha256 "14e0c0a90b750552bd67ffd9c20aabd66e9524dd38ee073e0a50355fbee1e16c"
     end
 
     on_intel do
-      url "https://github.com/ildarbinanas-design/env-vault/releases/download/v0.4.8/env-vault-darwin-amd64.tar.gz"
-      sha256 "43fc26815321d9e3877ed5112c629f1ae081f1ac9d91efeb0b654c4281b74021"
+      url "https://github.com/ildarbinanas-design/env-vault/releases/download/v0.4.9/env-vault-darwin-amd64.tar.gz"
+      sha256 "0158f332e269ceaff627569fb0593e02de1476e7e75bc7883a59a076bc845b80"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/ildarbinanas-design/env-vault/releases/download/v0.4.8/env-vault-linux-arm64.tar.gz"
-      sha256 "a1dcc6bdb47e8dd74508e5cd89065aff809d6e6dc1349dec25efce65bd17df7e"
+      url "https://github.com/ildarbinanas-design/env-vault/releases/download/v0.4.9/env-vault-linux-arm64.tar.gz"
+      sha256 "84f779d02be5e6abe8a42047bc50900ad840152c7002007c3dfb531af82fa194"
     end
 
     on_intel do
-      url "https://github.com/ildarbinanas-design/env-vault/releases/download/v0.4.8/env-vault-linux-amd64.tar.gz"
-      sha256 "36ca72f6c6c1804805b18b6424c9ee63e5ed9d3a91ea849de75cdf7e4ecafaa4"
+      url "https://github.com/ildarbinanas-design/env-vault/releases/download/v0.4.9/env-vault-linux-amd64.tar.gz"
+      sha256 "f7f8f199debaeba67424e0acc459a38c9e34ca1afdb1a830766b6118d6d5d17d"
     end
   end
 
