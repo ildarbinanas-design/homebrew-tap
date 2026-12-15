@@ -56,6 +56,11 @@ class FormulaVerificationTest(unittest.TestCase):
         needle = b'    assert_match "v#{version}", shell_output("#{bin}/env-vault --version")\n'
         return old.replace(needle, needle + addition)
 
+    def completion_formula(self, version):
+        install = b'    doc.install %w[README.md LICENSE THIRD_PARTY_NOTICES.md]\n'
+        command = b'    generate_completions_from_executable(bin/"env-vault", "completion")\n'
+        return self.modern_formula(version).replace(install, install + command)
+
     def checksums(self, name, version=None):
         released_version, sums = RELEASES[name]
         version = version or released_version
@@ -82,23 +87,31 @@ class FormulaVerificationTest(unittest.TestCase):
     def test_new_version_uses_only_its_canonical_sidecars(self):
         for name, (version, _) in RELEASES.items():
             with self.subTest(formula=name):
-                formula = (self.modern_formula("12.34.56") if name == "env-vault"
+                formula = (self.completion_formula("12.34.56") if name == "env-vault"
                            else self.formula(name).replace(version.encode("ascii"), b"12.34.56"))
                 pending = self.checksums(name, "12.34.56")
                 self.assertEqual(checker.verify(name, formula, pending.pop), "12.34.56")
                 self.assertEqual(pending, {})
 
     def test_env_vault_template_transition_is_version_bound(self):
-        for version in ("0.4.1", "0.4.3", "0.4.4", "0.10.0", "1.0.0"):
-            with self.subTest(version=version):
-                legacy = self.formula("env-vault").replace(b"0.4.1", version.encode("ascii"))
-                modern = self.modern_formula(version)
-                valid, invalid = ((legacy, modern) if tuple(map(int, version.split("."))) <= (0, 4, 3)
-                                  else (modern, legacy))
-                checksums = self.checksums("env-vault", version)
-                self.assertEqual(checker.verify("env-vault", valid, checksums.__getitem__), version)
-                with self.assertRaises(checker.InvalidFormula):
-                    checker.verify("env-vault", invalid, checksums.__getitem__)
+        for version, generation in (("0.4.1", 0), ("0.4.3", 0), ("0.4.4", 1), ("0.4.9", 1),
+                                    ("0.4.10", 2), ("0.5.0", 2), ("1.0.0", 2)):
+            legacy = self.formula("env-vault").replace(b"0.4.1", version.encode("ascii"))
+            variants = (legacy, self.modern_formula(version), self.completion_formula(version))
+            checksums = self.checksums("env-vault", version)
+            for index, variant in enumerate(variants):
+                with self.subTest(version=version, generation=index):
+                    if index == generation:
+                        self.assertEqual(checker.verify("env-vault", variant, checksums.__getitem__), version)
+                    else:
+                        with self.assertRaises(checker.InvalidFormula):
+                            checker.verify("env-vault", variant, checksums.__getitem__)
+
+    def test_completion_must_use_installed_binary(self):
+        changed = self.completion_formula("0.5.0").replace(
+            b'generate_completions_from_executable(bin/', b'generate_completions_from_executable(libexec/')
+        with self.assertRaises(checker.InvalidFormula):
+            checker.verify("env-vault", changed, self.checksums("env-vault", "0.5.0").__getitem__)
 
     def test_noncanonical_versions_never_choose_a_template_or_fetch(self):
         def unexpected(_):

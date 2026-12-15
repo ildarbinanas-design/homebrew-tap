@@ -72,11 +72,13 @@ def verify(formula_name, formula, fetch=download_sidecar):
             fetch(url), archive
         )
     template_name = formula_name + ".rb.in"
-    # Existing releases were generated with only a version smoke test. Keep
-    # their exact template until the next release replaces the live formula;
-    # newer versions must include the profile lifecycle test.
-    if formula_name == "env-vault" and tuple(map(int, version.split("."))) <= (0, 4, 3):
-        template_name = "env-vault-through-0.4.3.rb.in"
+    # Match the exact generator used for each historical release.
+    if formula_name == "env-vault":
+        revision = tuple(map(int, version.split(".")))
+        if revision <= (0, 4, 3):
+            template_name = "env-vault-through-0.4.3.rb.in"
+        elif revision <= (0, 4, 9):
+            template_name = "env-vault-through-0.4.9.rb.in"
     template_path = CHECKER_DIR / "templates" / template_name
     template = Template(template_path.read_bytes().decode("ascii"))
     expected = template.substitute(substitutions).encode("ascii")
