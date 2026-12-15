@@ -1,38 +1,39 @@
 class EnvVault < Formula
   desc "Secure environment variable vault for running commands with profiles"
   homepage "https://github.com/ildarbinanas-design/env-vault"
-  version "0.4.9"
+  version "0.5.0"
   license "MIT"
 
   on_macos do
     depends_on macos: :sequoia
 
     on_arm do
-      url "https://github.com/ildarbinanas-design/env-vault/releases/download/v0.4.9/env-vault-darwin-arm64.tar.gz"
-      sha256 "14e0c0a90b750552bd67ffd9c20aabd66e9524dd38ee073e0a50355fbee1e16c"
+      url "https://github.com/ildarbinanas-design/env-vault/releases/download/v0.5.0/env-vault-darwin-arm64.tar.gz"
+      sha256 "ba16bc4812baac0cb97f5087501a5314968c636003e61344ad1fa82cac8d19ea"
     end
 
     on_intel do
-      url "https://github.com/ildarbinanas-design/env-vault/releases/download/v0.4.9/env-vault-darwin-amd64.tar.gz"
-      sha256 "0158f332e269ceaff627569fb0593e02de1476e7e75bc7883a59a076bc845b80"
+      url "https://github.com/ildarbinanas-design/env-vault/releases/download/v0.5.0/env-vault-darwin-amd64.tar.gz"
+      sha256 "dc17ec3eae1ecffe9bbe28882e0cf5bc22789e1722ac92cc19249091d1e5e805"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/ildarbinanas-design/env-vault/releases/download/v0.4.9/env-vault-linux-arm64.tar.gz"
-      sha256 "84f779d02be5e6abe8a42047bc50900ad840152c7002007c3dfb531af82fa194"
+      url "https://github.com/ildarbinanas-design/env-vault/releases/download/v0.5.0/env-vault-linux-arm64.tar.gz"
+      sha256 "9eccafbd632284314a5849e550835cfa971167897cae629b9ca54be34c81ddd1"
     end
 
     on_intel do
-      url "https://github.com/ildarbinanas-design/env-vault/releases/download/v0.4.9/env-vault-linux-amd64.tar.gz"
-      sha256 "f7f8f199debaeba67424e0acc459a38c9e34ca1afdb1a830766b6118d6d5d17d"
+      url "https://github.com/ildarbinanas-design/env-vault/releases/download/v0.5.0/env-vault-linux-amd64.tar.gz"
+      sha256 "082878f1822aa516a016b251d14a41161725edbe3796e3ed9a4130d9c31d88b1"
     end
   end
 
   def install
     bin.install "env-vault"
     doc.install %w[README.md LICENSE THIRD_PARTY_NOTICES.md]
+    generate_completions_from_executable(bin/"env-vault", "completion")
   end
 
   test do
